@@ -1,0 +1,449 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#06120d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="إحصائيات ق">
+<title>إحصائيات ق</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Amiri:wght@700&display=swap">
+<style>
+  /* Layout: single mobile-first column of cards; dark "night-mosque" palette, gold accent, platform colours only in data */
+  :root {
+    --bg: #06120d; --card: rgba(19, 43, 32, .72); --card2: #10261c; --line: rgba(233, 196, 106, .12);
+    --fg: #f1f6f2; --muted: #8fa89a; --faint: #5d7568; --gold: #e9c46a; --gold-2: #b8913a;
+    --tt: #ff3d6e; --yt: #ff3b30; --ig: #b56cff; --up: #4fd18b; --down: #ff7a7a;
+    --font: "IBM Plex Sans Arabic", system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  [hidden] { display: none !important; }
+  html { -webkit-text-size-adjust: 100%; }
+  body { margin: 0; color: var(--fg); font-family: var(--font); font-size: 15px; -webkit-font-smoothing: antialiased; min-height: 100vh;
+         background: radial-gradient(1200px 600px at 85% -10%, #133a29 0%, transparent 60%), radial-gradient(900px 500px at -10% 10%, #1b2c12 0%, transparent 55%), var(--bg);
+         background-attachment: fixed; }
+  .wrap { max-width: 820px; margin: 0 auto; display: flex; flex-direction: column; gap: 14px;
+          padding: calc(env(safe-area-inset-top, 0px) + 14px) max(14px, env(safe-area-inset-right, 0px)) 48px max(14px, env(safe-area-inset-left, 0px)); }
+  .num { font-variant-numeric: tabular-nums; }
+
+  header { display: flex; align-items: center; gap: 12px; }
+  .logo { width: 46px; height: 46px; border-radius: 50%; flex: none; display: grid; place-items: center; padding-bottom: 6px;
+          background: radial-gradient(circle at 35% 30%, #1f6a48, #0a2a1b); border: 2px solid var(--gold-2);
+          font-family: Amiri, serif; color: var(--gold); font-size: 28px; line-height: 1; box-shadow: 0 0 24px rgba(233,196,106,.18); }
+  header h1 { margin: 0; font-size: 1.2rem; font-weight: 700; }
+  .live { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: .8rem; margin-top: 2px; }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--up); animation: pulse 2s infinite; }
+  .dot.stale { background: var(--gold); animation: none; }
+  @keyframes pulse { 0% { box-shadow: 0 0 0 0 rgba(79,209,139,.55); } 70% { box-shadow: 0 0 0 8px rgba(79,209,139,0); } 100% { box-shadow: 0 0 0 0 rgba(79,209,139,0); } }
+  @media (prefers-reduced-motion: reduce) { .dot, .iconbtn.spin svg { animation: none !important; } }
+  .iconbtn { margin-inline-start: auto; width: 40px; height: 40px; border-radius: 12px; border: 1px solid var(--line); background: var(--card);
+             color: var(--fg); display: grid; place-items: center; cursor: pointer; }
+  .iconbtn svg { width: 20px; height: 20px; }
+  .iconbtn.spin svg { animation: spin 1s linear infinite; }
+  @keyframes spin { to { transform: rotate(-360deg); } }
+
+  .bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+  .chips { display: flex; gap: 4px; background: rgba(0,0,0,.25); border: 1px solid var(--line); border-radius: 12px; padding: 3px; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+  .chips button { flex: none; background: none; border: 0; color: var(--muted); font: inherit; font-size: .84rem; padding: 6px 11px; border-radius: 9px; cursor: pointer; }
+  .chips button[aria-pressed="true"] { background: var(--gold); color: #1d1606; font-weight: 600; }
+
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 18px; padding: 16px; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); min-width: 0; }
+  .card h2 { margin: 0 0 12px; font-size: .98rem; font-weight: 600; display: flex; align-items: baseline; gap: 8px; }
+  .card h2 small { margin-inline-start: auto; color: var(--muted); font-weight: 400; font-size: .76rem; }
+
+  .hero { display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; align-items: end; }
+  .hero .label { color: var(--muted); font-size: .85rem; }
+  .hero .big { font-size: clamp(2.2rem, 9vw, 3.1rem); font-weight: 700; line-height: 1.05; }
+  .hero .spark { grid-row: 1 / span 3; grid-column: 2; width: 120px; height: 56px; }
+  .delta { font-size: .85rem; font-weight: 600; }
+  .delta.up { color: var(--up); } .delta.down { color: var(--down); } .delta.flat { color: var(--muted); font-weight: 400; }
+
+  .kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 440px) { .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .kpi { background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; min-width: 0; }
+  .kpi .l { color: var(--muted); font-size: .76rem; }
+  .kpi .v { font-size: 1.35rem; font-weight: 700; margin-top: 4px; }
+  .kpi .delta { font-size: .74rem; margin-top: 2px; display: block; min-height: 1.1em; }
+
+  .chartbox { position: relative; }
+  .chart { width: 100%; height: 190px; display: block; touch-action: pan-y; }
+  .axis { display: flex; justify-content: space-between; color: var(--faint); font-size: .7rem; margin-top: 6px; direction: ltr; }
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; font-size: .78rem; color: var(--muted); margin-bottom: 8px; }
+  .legend i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-inline-end: 5px; vertical-align: -1px; }
+  .tip { position: absolute; top: 0; pointer-events: none; background: #0b1c14; border: 1px solid var(--line); border-radius: 10px; padding: 7px 9px;
+         font-size: .76rem; white-space: nowrap; box-shadow: 0 6px 20px rgba(0,0,0,.4); transform: translateX(-50%); }
+  .tip b { display: block; color: var(--gold); margin-bottom: 2px; font-weight: 600; }
+  .empty { color: var(--muted); font-size: .86rem; padding: 18px 0; text-align: center; }
+
+  .plats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 560px) { .plats { grid-template-columns: 1fr; } }
+  .plat { background: var(--card2); border: 1px solid var(--line); border-radius: 14px; padding: 12px; position: relative; overflow: hidden; min-width: 0; }
+  .plat::before { content: ""; position: absolute; inset: 0 0 0 auto; width: 3px; background: var(--c); }
+  .plat .h { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: .9rem; }
+  .plat .v { font-size: 1.4rem; font-weight: 700; margin: 6px 0 2px; }
+  .plat .s { color: var(--muted); font-size: .76rem; line-height: 1.7; overflow: hidden; text-overflow: ellipsis; }
+  .plat .s b { color: var(--fg); font-weight: 600; }
+  .share { height: 6px; border-radius: 99px; background: rgba(255,255,255,.06); margin-top: 8px; overflow: hidden; }
+  .share span { display: block; height: 100%; background: var(--c); border-radius: 99px; }
+  .badge { width: 24px; height: 24px; border-radius: 7px; display: grid; place-items: center; font-size: .62rem; font-weight: 700; color: #fff; flex: none; background: var(--c); }
+
+  .row { display: grid; grid-template-columns: auto auto 1fr auto; gap: 10px; align-items: center; padding: 10px 0;
+         border-top: 1px solid var(--line); text-decoration: none; color: inherit; }
+  .row:first-child { border-top: 0; }
+  .rank { width: 18px; color: var(--faint); font-size: .8rem; text-align: center; }
+  .row .t { font-weight: 500; font-size: .9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .sub { color: var(--muted); font-size: .74rem; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row .m { text-align: left; direction: ltr; white-space: nowrap; }
+  .row .m b { display: block; font-size: .95rem; }
+  .row .m span { color: var(--muted); font-size: .72rem; }
+  .meter { height: 4px; background: rgba(255,255,255,.06); border-radius: 99px; margin-top: 6px; overflow: hidden; }
+  .meter span { display: block; height: 100%; background: linear-gradient(90deg, var(--gold-2), var(--gold)); border-radius: 99px; }
+
+  .three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+  @media (max-width: 720px) { .three { grid-template-columns: 1fr; } }
+  .rk { display: grid; grid-template-columns: 1fr auto; gap: 8px; padding: 8px 0; border-top: 1px solid var(--line); font-size: .88rem; align-items: center; }
+  .rk:first-child { border-top: 0; }
+  .rk .x { direction: ltr; font-weight: 600; }
+  .rk small { color: var(--muted); }
+
+  .alert { background: linear-gradient(135deg, rgba(255,90,90,.16), rgba(255,90,90,.06)); border: 1px solid rgba(255,110,110,.35);
+           color: #ffdede; border-radius: 16px; padding: 12px 14px; font-size: .86rem; line-height: 1.7; }
+  .note { color: var(--faint); font-size: .76rem; line-height: 1.8; text-align: center; margin: 0; }
+  .link { background: none; border: 0; color: var(--muted); font: inherit; font-size: .78rem; text-decoration: underline; cursor: pointer; padding: 0; }
+
+  #login { min-height: 92vh; display: grid; place-items: center; padding: 16px; }
+  #login form { width: 100%; max-width: 340px; display: flex; flex-direction: column; gap: 12px; text-align: center; }
+  #login .logo { margin: 0 auto 4px; width: 72px; height: 72px; font-size: 46px; }
+  #login h1 { margin: 0; font-size: 1.3rem; }
+  #login p { margin: 0 0 6px; color: var(--muted); font-size: .88rem; }
+  #login input[type=password] { background: rgba(0,0,0,.3); border: 1px solid var(--line); color: var(--fg); border-radius: 14px; padding: 14px; font: inherit; font-size: 1rem; text-align: center; }
+  #login label { color: var(--muted); font-size: .84rem; display: flex; gap: 8px; align-items: center; justify-content: center; }
+  #login button { background: linear-gradient(180deg, #f1d27f, var(--gold)); color: #1d1606; border: 0; border-radius: 14px; padding: 14px; font: inherit; font-weight: 700; cursor: pointer; }
+  #login .msg { color: #ff9b9b; font-size: .85rem; min-height: 1.2em; }
+  a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+</style>
+</head>
+<body>
+<div id="login" hidden>
+  <form id="login-form" autocomplete="on">
+    <div class="logo" aria-hidden="true">ق</div>
+    <h1>إحصائيات ق</h1>
+    <p>لوحة خاصة · البيانات مشفّرة</p>
+    <input type="password" id="pw" name="password" autocomplete="current-password" placeholder="كلمة السر" required>
+    <label><input type="checkbox" id="remember" checked> تذكرني على هذا الجهاز</label>
+    <button type="submit" id="login-btn">دخول</button>
+    <div class="msg" id="login-msg" role="alert"></div>
+  </form>
+</div>
+
+<div class="wrap" id="app" hidden>
+  <header>
+    <div class="logo" aria-hidden="true">ق</div>
+    <div>
+      <h1>إحصائيات ق</h1>
+      <div class="live"><span class="dot" id="dot"></span><span id="updated">…</span></div>
+    </div>
+    <button class="iconbtn" id="refresh" type="button" aria-label="تحديث">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>
+    </button>
+  </header>
+
+  <div id="alerts"></div>
+
+  <div class="bar">
+    <div class="chips" id="period" role="group" aria-label="الفترة">
+      <button data-v="24" aria-pressed="true">٢٤ ساعة</button>
+      <button data-v="168" aria-pressed="false">٧ أيام</button>
+      <button data-v="720" aria-pressed="false">٣٠ يوم</button>
+      <button data-v="0" aria-pressed="false">الكل</button>
+    </div>
+    <div class="chips" id="plat" role="group" aria-label="المنصة">
+      <button data-v="all" aria-pressed="true">الكل</button>
+      <button data-v="tiktok" aria-pressed="false">تيك توك</button>
+      <button data-v="youtube" aria-pressed="false">يوتيوب</button>
+      <button data-v="instagram" aria-pressed="false">إنستجرام</button>
+    </div>
+  </div>
+
+  <section class="card hero">
+    <div class="label" id="hero-label">المشاهدات</div>
+    <svg class="spark" id="spark" viewBox="0 0 120 56" preserveAspectRatio="none" aria-hidden="true"></svg>
+    <div class="big num" id="hero-v">—</div>
+    <div class="delta flat" id="hero-d"></div>
+  </section>
+
+  <div class="kpis" id="kpis"></div>
+
+  <section class="card">
+    <h2>المشاهدات بمرور الوقت <small id="chart-sub"></small></h2>
+    <div class="legend" id="legend"></div>
+    <div class="chartbox">
+      <svg class="chart" id="chart" viewBox="0 0 600 190" preserveAspectRatio="none" role="img" aria-label="منحنى المشاهدات"></svg>
+      <div class="tip" id="tip" hidden></div>
+      <div class="empty" id="chart-empty" hidden>المنحنى يظهر بعد أول تحديثين</div>
+    </div>
+    <div class="axis" id="axis"></div>
+  </section>
+
+  <section class="card" id="plats-card">
+    <h2>المنصات <small>إجمالي المشاهدات</small></h2>
+    <div class="plats" id="plats"></div>
+  </section>
+
+  <section class="card">
+    <h2>الأعلى مشاهدة <small id="top-sub"></small></h2>
+    <div id="top"></div>
+  </section>
+
+  <div class="three">
+    <section class="card"><h2>أفضل القرّاء <small>× المتوسط</small></h2><div id="reciters"></div></section>
+    <section class="card"><h2>أفضل السور <small>× المتوسط</small></h2><div id="surahs"></div></section>
+    <section class="card"><h2>أفضل أوقات النشر <small>× المتوسط</small></h2><div id="hours"></div></section>
+  </div>
+
+  <section class="card">
+    <h2>آخر الفيديوهات</h2>
+    <div id="recent"></div>
+  </section>
+
+  <p class="note" id="note"></p>
+  <p class="note"><button class="link" id="logout" type="button">تسجيل الخروج من هذا الجهاز</button></p>
+</div>
+
+<script>
+const P = { tiktok: { n: "تيك توك", c: "#ff3d6e", b: "TT" }, youtube: { n: "يوتيوب", c: "#ff3b30", b: "YT" }, instagram: { n: "إنستجرام", c: "#b56cff", b: "IG" } };
+const ALL = ["tiktok", "youtube", "instagram"];
+const S = { period: 24, plat: "all" };
+try { Object.assign(S, JSON.parse(localStorage.getItem("qaf-view") || "{}")); } catch (e) {}
+let DATA = null, HIST = [], PASSWORD = null, CH = null;
+try { PASSWORD = localStorage.getItem("qaf-pw"); } catch (e) {}
+
+const nf = new Intl.NumberFormat("ar-EG"), cf = new Intl.NumberFormat("ar-EG", { notation: "compact", maximumFractionDigits: 1 });
+const fmt = n => nf.format(Math.round(n || 0)), cfmt = n => (Math.abs(n || 0) >= 10000 ? cf : nf).format(Math.round(n || 0));
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function ago(iso) {
+  const s = (Date.now() - new Date(iso)) / 1000;
+  if (s < 60) return "الآن";
+  if (s < 3600) return `منذ ${fmt(s / 60)} دقيقة`;
+  if (s < 86400) return `منذ ${fmt(s / 3600)} ساعة`;
+  return `منذ ${fmt(s / 86400)} يوم`;
+}
+const plats = () => (S.plat === "all" ? ALL : [S.plat]);
+const since = () => (S.period ? Date.now() - S.period * 3600e3 : 0);
+const periodLabel = () => ({ 24: "آخر ٢٤ ساعة", 168: "آخر ٧ أيام", 720: "آخر ٣٠ يوم", 0: "منذ البداية" })[S.period];
+const sum = (l, k) => l.reduce((a, p) => a + (p[k] || 0), 0);
+function posts(inPeriod) {
+  const t0 = since();
+  return plats().flatMap(k => (DATA[k]?.posts || []).map(p => ({ ...p, platform: k })))
+    .filter(p => !inPeriod || !S.period || new Date(p.at) >= t0);
+}
+function baseSnap() {
+  if (HIST.length < 2) return null;
+  const b = S.period ? (HIST.find(h => new Date(h.t) >= since()) || HIST[0]) : HIST[0];
+  return b === HIST.at(-1) ? null : b;
+}
+function growth(metric) {
+  const b = baseSnap(); if (!b) return null;
+  const v = h => plats().reduce((a, k) => a + (h[`${k}_${metric}`] || 0), 0);
+  return v(HIST.at(-1)) - v(b);
+}
+function deltaHtml(d) {
+  if (d === null || d === undefined) return `<span class="delta flat">—</span>`;
+  if (!d) return `<span class="delta flat">بدون تغيير</span>`;
+  return `<span class="delta ${d > 0 ? "up" : "down"}">${d > 0 ? "▲ +" : "▼ "}${cfmt(d)}</span>`;
+}
+const kpi = (label, v, d, extra) => `<div class="kpi"><div class="l">${label}</div><div class="v num">${extra ?? cfmt(v)}</div>${typeof d === "string" ? d : deltaHtml(d)}</div>`;
+
+function render() {
+  document.querySelectorAll("#period button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === S.period));
+  document.querySelectorAll("#plat button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === S.plat));
+  const all = posts(false), inP = posts(true);
+
+  const views = sum(all, "views"), g = growth("views");
+  $("hero-label").textContent = S.plat === "all" ? "إجمالي المشاهدات" : `مشاهدات ${P[S.plat].n}`;
+  $("hero-v").textContent = fmt(views);
+  const hd = $("hero-d");
+  hd.className = `delta ${g > 0 ? "up" : g < 0 ? "down" : "flat"}`;
+  hd.textContent = g === null ? "النمو يظهر بعد أول تحديثين" : `${g > 0 ? "▲ +" : ""}${fmt(g)} · ${periodLabel()}`;
+  spark();
+
+  const likes = sum(all, "likes"), comments = sum(all, "comments"), shares = sum(all, "shares");
+  const eng = views ? ((likes + comments + shares) / views) * 100 : 0;
+  let k = kpi("الإعجابات", likes, growth("likes")) + kpi("التعليقات", comments, growth("comments")) + kpi("المشاركات", shares, growth("shares"))
+    + kpi("معدل التفاعل", 0, `<span class="delta flat">من المشاهدات</span>`, `${nf.format(+eng.toFixed(1))}٪`)
+    + kpi(S.period ? "فيديوهات الفترة" : "الفيديوهات", inP.length, `<span class="delta flat">من ${fmt(all.length)} إجمالي</span>`);
+  if (S.plat === "all" || S.plat === "instagram") {
+    const b = baseSnap();
+    k += kpi("متابعين إنستجرام", DATA.instagram?.followers || 0, b ? (HIST.at(-1).ig_followers || 0) - (b.ig_followers || 0) : null);
+  }
+  $("kpis").innerHTML = k;
+
+  chart();
+  platforms();
+
+  const top = [...(S.period ? inP : all)].sort((a, b) => (b.views || 0) - (a.views || 0) || (b.likes || 0) - (a.likes || 0)).slice(0, 7);
+  $("top-sub").textContent = S.period ? `المنشورة ${periodLabel()}` : "كل الفيديوهات";
+  const maxV = Math.max(1, ...top.map(p => p.views || 0));
+  $("top").innerHTML = top.length ? top.map((p, i) => row(p, i + 1, maxV)).join("") : `<div class="empty">مافيش فيديوهات اتنشرت في الفترة دي</div>`;
+  const recent = [...all].sort((a, b) => new Date(b.at) - new Date(a.at)).slice(0, 12);
+  $("recent").innerHTML = recent.length ? recent.map(p => row(p, 0, 0)).join("") : `<div class="empty">لا توجد فيديوهات بعد</div>`;
+
+  const perf = DATA.performance || {};
+  $("reciters").innerHTML = ranking(perf.reciters, 2);
+  $("surahs").innerHTML = ranking(perf.surahs, 2);
+  $("hours").innerHTML = ranking(perf.hours, 2, h => `${fmt(+h % 12 || 12)} ${+h < 12 ? "ص" : "م"}`);
+
+  $("note").innerHTML = [
+    (perf.posts || 0) >= 40 ? "🧠 الأداة بتتعلّم من الأرقام دي وبتختار الأفضل أكتر." : `🧠 التعلّم من الأرقام يبدأ بعد ٤٠ فيديو (${fmt(Math.min(perf.posts || 0, 40))} من ٤٠).`,
+    "إنستجرام يتحدّث كل نص ساعة · تيك توك ويوتيوب كل ساعة (حد Buffer المجاني).",
+    DATA.buffer_at ? `آخر قراءة من Buffer ${ago(DATA.buffer_at)}.` : "",
+  ].filter(Boolean).join("<br>");
+}
+
+function row(p, rank, maxV) {
+  const noViews = p.platform === "instagram" && !DATA.instagram?.insights;
+  const val = noViews ? p.likes : p.views, unit = noViews ? "إعجاب" : "مشاهدة";
+  const sub = [p.reciter, p.at ? ago(p.at) : "", p.likes ? `❤ ${cfmt(p.likes)}` : "", p.comments ? `💬 ${cfmt(p.comments)}` : ""].filter(Boolean).join(" · ");
+  const meter = rank && maxV ? `<div class="meter"><span style="width:${((p.views || 0) / maxV * 100).toFixed(1)}%"></span></div>` : "";
+  return `<a class="row" href="${esc(p.url || "#")}" target="_blank" rel="noopener">
+    <span class="rank num">${rank ? fmt(rank) : ""}</span>
+    <span class="badge" style="--c:${P[p.platform].c}">${P[p.platform].b}</span>
+    <span style="min-width:0"><div class="t">${esc(p.title || "فيديو")}</div><div class="sub">${esc(sub)}</div>${meter}</span>
+    <span class="m num"><b>${cfmt(val)}</b><span>${unit}</span></span></a>`;
+}
+
+function ranking(obj, minN, labelFn) {
+  const rows = Object.entries(obj || {}).filter(([, v]) => v.n >= minN).sort((a, b) => b[1].score - a[1].score).slice(0, 5);
+  if (!rows.length) return `<div class="empty">تحتاج فيديوهات أكثر</div>`;
+  return rows.map(([n, v]) => `<div class="rk"><span>${esc(labelFn ? labelFn(n) : n)} <small>(${fmt(v.n)})</small></span><span class="x num" style="color:${v.score >= 1 ? "var(--up)" : "var(--muted)"}">×${v.score.toFixed(1)}</span></div>`).join("");
+}
+
+function platforms() {
+  $("plats-card").hidden = S.plat !== "all";
+  const tot = ALL.reduce((a, k) => a + sum(DATA[k]?.posts || [], "views"), 0) || 1;
+  $("plats").innerHTML = ALL.map(k => {
+    const l = DATA[k]?.posts || [], v = sum(l, "views"), best = [...l].sort((a, b) => (b.views || 0) - (a.views || 0))[0];
+    return `<div class="plat" style="--c:${P[k].c}">
+      <div class="h"><span class="badge" style="--c:${P[k].c}">${P[k].b}</span>${P[k].n}</div>
+      <div class="v num">${cfmt(v)}</div>
+      <div class="s">${fmt(l.length)} فيديو · متوسط <b class="num">${cfmt(l.length ? v / l.length : 0)}</b><br>${best ? `الأفضل: <a href="${esc(best.url)}" target="_blank" rel="noopener" style="color:var(--gold)">${esc(best.title)}</a>` : "—"}</div>
+      <div class="share"><span style="width:${(v / tot * 100).toFixed(1)}%"></span></div></div>`;
+  }).join("");
+}
+
+function series() {
+  const t0 = since(), pts = HIST.filter(h => !S.period || new Date(h.t) >= t0);
+  const by = Object.fromEntries(plats().map(k => [k, pts.map(h => h[`${k}_views`] || 0)]));
+  return { x: pts.map(h => new Date(h.t).getTime()), by };
+}
+function spark() {
+  const { x, by } = series(), svg = $("spark");
+  const tot = x.map((_, i) => Object.values(by).reduce((a, s) => a + s[i], 0));
+  if (tot.length < 2) { svg.innerHTML = ""; return; }
+  const lo = Math.min(...tot), hi = Math.max(...tot, lo + 1);
+  const d = tot.map((v, i) => `${i ? "L" : "M"}${(i / (tot.length - 1) * 118 + 1).toFixed(1)},${(52 - (v - lo) / (hi - lo) * 46).toFixed(1)}`).join(" ");
+  svg.innerHTML = `<defs><linearGradient id="sg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#e9c46a" stop-opacity=".4"/><stop offset="1" stop-color="#e9c46a" stop-opacity="0"/></linearGradient></defs>
+    <path d="${d} L119,56 L1,56 Z" fill="url(#sg)"/><path d="${d}" fill="none" stroke="#e9c46a" stroke-width="2" vector-effect="non-scaling-stroke"/>`;
+}
+function chart() {
+  const { x, by } = series(), svg = $("chart"), keys = Object.keys(by);
+  const lines = (keys.length > 1 ? [["الكل", "#e9c46a", x.map((_, i) => keys.reduce((a, k) => a + by[k][i], 0))]] : [])
+    .concat(keys.map(k => [P[k].n, P[k].c, by[k]]));
+  $("legend").innerHTML = lines.map(([n, c]) => `<span><i style="background:${c}"></i>${n}</span>`).join("");
+  $("chart-sub").textContent = periodLabel();
+  const empty = x.length < 2;
+  $("chart-empty").hidden = !empty; svg.style.visibility = empty ? "hidden" : "visible";
+  if (empty) { svg.innerHTML = ""; $("axis").innerHTML = ""; CH = null; return; }
+  const hi = Math.max(1, ...lines.flatMap(l => l[2])) * 1.08;
+  const X = t => ((t - x[0]) / Math.max(1, x.at(-1) - x[0])) * 596 + 2, Y = v => 186 - (v / hi) * 176;
+  const path = s => s.map((v, i) => `${i ? "L" : "M"}${X(x[i]).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+  const grid = [0.25, 0.5, 0.75].map(f => `<line x1="0" x2="600" y1="${(186 - f * 176).toFixed(1)}" y2="${(186 - f * 176).toFixed(1)}" stroke="rgba(233,196,106,.08)" vector-effect="non-scaling-stroke"/>`).join("");
+  const m = lines[0];
+  svg.innerHTML = `<defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${m[1]}" stop-opacity=".28"/><stop offset="1" stop-color="${m[1]}" stop-opacity="0"/></linearGradient></defs>
+    ${grid}<path d="${path(m[2])} L${X(x.at(-1)).toFixed(1)},186 L2,186 Z" fill="url(#cg)"/>
+    ${lines.map((l, i) => `<path d="${path(l[2])}" fill="none" stroke="${l[1]}" stroke-width="${i ? 1.6 : 2.6}" stroke-opacity="${i ? .85 : 1}" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`).join("")}
+    <line id="cur" x1="0" x2="0" y1="6" y2="186" stroke="rgba(255,255,255,.35)" stroke-dasharray="3 3" vector-effect="non-scaling-stroke" visibility="hidden"/>`;
+  const short = S.period && S.period <= 24;
+  const fmtT = t => new Date(t).toLocaleString("ar-EG", short ? { hour: "numeric", minute: "2-digit" } : { day: "numeric", month: "short", hour: "numeric" });
+  $("axis").innerHTML = [x[0], x[Math.floor(x.length / 2)], x.at(-1)].map(t => `<span>${fmtT(t)}</span>`).join("");
+  CH = { x, lines, X, fmtT };
+}
+function showTip(ev) {
+  if (!CH) return;
+  const box = $("chart").getBoundingClientRect(), fx = (ev.clientX - box.left) / box.width * 600;
+  let i = 0; for (let j = 1; j < CH.x.length; j++) if (Math.abs(CH.X(CH.x[j]) - fx) < Math.abs(CH.X(CH.x[i]) - fx)) i = j;
+  const cur = $("cur"); cur.setAttribute("x1", CH.X(CH.x[i])); cur.setAttribute("x2", CH.X(CH.x[i])); cur.setAttribute("visibility", "visible");
+  const tip = $("tip"); tip.hidden = false;
+  tip.innerHTML = `<b>${CH.fmtT(CH.x[i])}</b>` + CH.lines.map(l => `<div><span style="color:${l[1]}">●</span> ${l[0]}: <span class="num">${fmt(l[2][i])}</span></div>`).join("");
+  tip.style.left = Math.min(Math.max(CH.X(CH.x[i]) / 600 * box.width, 80), box.width - 80) + "px";
+}
+$("chart").addEventListener("pointermove", showTip);
+$("chart").addEventListener("pointerdown", showTip);
+$("chart").addEventListener("pointerleave", () => { $("tip").hidden = true; const c = $("cur"); if (c) c.setAttribute("visibility", "hidden"); });
+
+// data is AES-256-GCM encrypted with a key from the password (PBKDF2-SHA256), exactly as stats.py writes it
+const b64 = s => Uint8Array.from(atob(s), c => c.charCodeAt(0));
+async function decryptBox(box, password) {
+  const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveKey"]);
+  const key = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: b64(box.salt), iterations: box.iter },
+    base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+  return JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(box.iv) }, key, b64(box.ct))));
+}
+async function fetchBox() {
+  const r = await fetch(`data.enc.json?t=${Date.now()}`, { cache: "no-store" });
+  if (!r.ok) throw new Error("nodata");
+  return r.json();
+}
+function showLogin(msg) { $("app").hidden = true; $("login").hidden = false; $("login-msg").textContent = msg || ""; $("pw").focus(); }
+function show(plain) {
+  DATA = plain.stats; HIST = plain.history || [];
+  $("login").hidden = true; $("app").hidden = false;
+  $("dot").classList.toggle("stale", (Date.now() - new Date(DATA.updated)) / 60000 > 75);
+  $("updated").textContent = `محدّث ${ago(DATA.updated)}`;
+  const al = DATA.alerts || [];
+  $("alerts").innerHTML = al.length ? `<div class="alert"><b>⚠️ محتاج تدخّل منك</b><br>${al.map(a => "• " + esc(a)).join("<br>")}</div>` : "";
+  render();
+}
+async function load(manual) {
+  if (!PASSWORD) return showLogin();
+  const btn = $("refresh"); if (manual) btn.classList.add("spin");
+  try { show(await decryptBox(await fetchBox(), PASSWORD)); }
+  catch (e) {
+    if (e.message === "nodata") showLogin("لا توجد بيانات بعد — جرّب بعد أول تحديث.");
+    else if (e.name === "OperationError") { try { localStorage.removeItem("qaf-pw"); } catch (x) {} PASSWORD = null; showLogin("كلمة السر تغيّرت، ادخل من جديد."); }
+  } finally { btn.classList.remove("spin"); }
+}
+$("login-form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const pw = $("pw").value, btn = $("login-btn");
+  btn.disabled = true; btn.textContent = "جاري الفتح…";
+  try {
+    const plain = await decryptBox(await fetchBox(), pw);
+    PASSWORD = pw;
+    if ($("remember").checked) { try { localStorage.setItem("qaf-pw", pw); } catch (x) {} }
+    show(plain);
+  } catch (err) { showLogin(err.message === "nodata" ? "لا توجد بيانات بعد — جرّب بعد أول تحديث." : "كلمة السر غير صحيحة."); }
+  finally { btn.disabled = false; btn.textContent = "دخول"; }
+});
+$("logout").addEventListener("click", () => { try { localStorage.removeItem("qaf-pw"); } catch (e) {} PASSWORD = null; DATA = null; $("pw").value = ""; showLogin(); });
+function pick(group, key, cast) {
+  $(group).addEventListener("click", e => {
+    const b = e.target.closest("button"); if (!b || !DATA) return;
+    S[key] = cast(b.dataset.v); try { localStorage.setItem("qaf-view", JSON.stringify(S)); } catch (x) {}
+    render();
+  });
+}
+pick("period", "period", Number); pick("plat", "plat", String);
+$("refresh").addEventListener("click", () => load(true));
+document.addEventListener("visibilitychange", () => { if (!document.hidden && PASSWORD) load(); });
+setInterval(() => { if (DATA) $("updated").textContent = `محدّث ${ago(DATA.updated)}`; }, 30000);
+setInterval(() => { if (!document.hidden && PASSWORD) load(); }, 2 * 60 * 1000);
+load();
+</script>
+</body>
+</html>
